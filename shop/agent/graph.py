@@ -3,11 +3,13 @@
     START -> model --(asks for a tool)--> tools --> model
                    --(plain answer)-----> END
                    --(too many steps)---> stop --> END
+
+    After checkout the tool's own confirmation is the answer: tools -> confirm -> END
 """
 
 import logging
 
-from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
@@ -48,13 +50,32 @@ def build_graph(llm, tools: list, system_prompt: str, max_steps: int):
         logger.warning("step limit of %s reached", max_steps)
         return {"messages": [AIMessage(STOP_MESSAGE)]}
 
+    def checkout_results(state: State) -> list[str]:
+        """Results of any checkout calls in the latest round of tools."""
+        results = []
+        for message in reversed(state["messages"]):
+            if not isinstance(message, ToolMessage):
+                break
+            if message.name == "checkout":
+                results.append(message.content)
+        return results[::-1]
+
+    def after_tools(state: State) -> str:
+        # Another model call could fail after the order is saved, and a retry would order twice.
+        return "confirm" if checkout_results(state) else "model"
+
+    def confirm(state: State) -> dict:
+        return {"messages": [AIMessage("\n".join(checkout_results(state)))]}
+
     graph = StateGraph(State)
     graph.add_node("model", call_model)
     graph.add_node("tools", ToolNode(tools))  # Act, then observe the results
     graph.add_node("stop", stop)
+    graph.add_node("confirm", confirm)
     graph.add_edge(START, "model")
     graph.add_conditional_edges("model", next_node, ["tools", "stop", END])
-    graph.add_edge("tools", "model")
+    graph.add_conditional_edges("tools", after_tools, ["model", "confirm"])
+    graph.add_edge("confirm", END)
     graph.add_edge("stop", END)
     return graph.compile()
 

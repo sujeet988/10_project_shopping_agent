@@ -2,7 +2,7 @@
 
 Search groceries by text or photo, compare customer ratings and place demo orders in SQLite. The app uses Streamlit, LangChain and Groq.
 
-**One PowerShell terminal is enough.** Streamlit calls the reviews API directly through Python. Running `reviews_api.py` separately prints sample ratings and exits. You can skip that check when starting the app.
+**You need two PowerShell terminals:** one for the FastAPI backend and one for Streamlit. Streamlit sends every chat request to the backend. `reviews_api.py` is an older local script, not the backend.
 
 ## First-time setup on Windows
 
@@ -74,16 +74,22 @@ Single product rating:
 
 The script also prints batch ratings and returns to the prompt. It runs without an HTTP server or a separate API port.
 
-## Run the Streamlit app
+## Run the app
 
-Use the same terminal. If you opened a new one, activate the environment first.
+Start the API in the first terminal.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn shop.api.main:app --reload
+```
+
+Then start Streamlit in a second terminal.
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m streamlit run app.py --server.address localhost
 ```
 
-Open [http://localhost:8501](http://localhost:8501) or follow the local URL printed in the terminal. Keep the terminal open while using the app.
+Open [http://localhost:8501](http://localhost:8501) or follow the local URL printed in the terminal. Keep both terminals open while using the app.
 
 - Try **Find organic honey under $15 with a rating of 4 stars or higher.**
 - For image search, upload [resources/honey.png](resources/honey.png) and click **Find similar products**.
@@ -107,7 +113,7 @@ For the component diagram, database schema and request flows, see [Project archi
 
 See [LOCAL_SETUP.md](LOCAL_SETUP.md) for full setup, run and troubleshooting steps.
 
-The `shop/` folder holds the same assistant split into API, agent, interfaces and adapters. The Streamlit app above still uses the original files.
+The `shop/` folder holds the assistant split into API, agent, interfaces and adapters. The Streamlit app uses it through the API.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest

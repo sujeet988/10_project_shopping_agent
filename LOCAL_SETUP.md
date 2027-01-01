@@ -44,7 +44,7 @@ GROQ_MODEL=openai/gpt-oss-120b
 | `LANGSMITH_API_KEY` | none | Needed only for tracing |
 | `LANGSMITH_PROJECT` | LangSmith's default | Project name for traces |
 
-`DB_PATH`, `UPLOAD_DIR` and `MAX_STEPS` apply to the API only, not to the Streamlit app.
+`DB_PATH` and `MAX_STEPS` apply to the API. `UPLOAD_DIR` is used by the API and the app. `API_URL` is used by the app.
 
 ## 4. Run the tests
 
@@ -92,11 +92,15 @@ This saves a demo order in `store.db`.
 
 ## 6. Run the Streamlit app
 
+Keep the API from section 5 running, and open a second terminal.
+
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
 ```
 
-Open <http://localhost:8501>. This app still uses the original files (`shopping_agent.py`), not the API, so it does not record token usage.
+Open <http://localhost:8501>. The app calls the API, shows the tokens used under each reply and deletes uploaded images after the request.
+
+The API address defaults to `http://localhost:8000`. To change it, set `API_URL`. Photo search needs the app and API on the same machine, with the same `UPLOAD_DIR`.
 
 ## 7. See what the agent does
 
@@ -140,7 +144,7 @@ Tracing sends your chat messages, tool results and any analysed images to LangSm
 | `No module named shop` | Run the command from the project folder |
 | Port 8000 is in use | Add `--port 8001` to the command |
 | A change in `.env` has no effect | Stop the API and start it again |
-| Rate limit error | Wait a minute, then retry |
+| Rate limit error (429) | Groq limits requests per minute and per day. Wait, or set `GROQ_MODEL` to another model |
 
 ## 9. How the code is laid out
 

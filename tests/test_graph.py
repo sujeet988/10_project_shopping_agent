@@ -69,3 +69,9 @@ def test_usage_is_saved_and_summed(db_path):
         "step": "reasoning", "model": "m", "llm_calls": 2,
         "input_tokens": 20, "output_tokens": 4, "avg_latency_ms": 5.0,
     }]
+
+
+def test_checkout_answers_without_another_model_call(catalog, tmp_path):
+    messages, tracker = run(catalog, tmp_path, [tool_call("checkout", product_id=1)])
+    assert messages[-1].content.startswith("Order #1 confirmed!")
+    assert tracker.totals()["llm_calls"] == 1

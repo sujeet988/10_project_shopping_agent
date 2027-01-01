@@ -46,3 +46,15 @@ def test_provider_error_is_hidden(client):
     response = client.post("/chat", json={"messages": [{"role": "user", "content": "hi"}]})
     assert response.status_code == 502
     assert "secret" not in response.text
+
+
+def test_rate_limit_is_reported(client):
+    class RateLimited(FakeAgent):
+        async def ainvoke(self, state, config=None):
+            error = RuntimeError("limit")
+            error.status_code = 429
+            raise error
+
+    app.dependency_overrides[get_agent] = lambda: RateLimited()
+    response = client.post("/chat", json={"messages": [{"role": "user", "content": "hi"}]})
+    assert response.status_code == 429

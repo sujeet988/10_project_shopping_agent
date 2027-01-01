@@ -79,8 +79,10 @@ async def chat(request: ChatRequest, agent=Depends(get_agent), store=Depends(get
             # request_id also appears on the LangSmith trace, if tracing is on.
             config={"callbacks": [tracker], "metadata": {"request_id": request_id}},
         )
-    except Exception:
+    except Exception as error:
         logger.exception("request %s failed", request_id)
+        if getattr(error, "status_code", None) == 429:
+            raise HTTPException(status_code=429, detail="The model's rate limit is reached. Please try again later.")
         raise HTTPException(status_code=502, detail="The assistant could not answer. Please try again.")
     finally:
         # Tokens are spent even when a later step fails.
