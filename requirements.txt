@@ -1,0 +1,6 @@
+streamlit>=1.57,<2
+python-dotenv>=1.2,<2
+langchain>=1,<2
+langchain-core>=1,<2
+langchain-groq>=1,<2
+Pillow>=12,<13
