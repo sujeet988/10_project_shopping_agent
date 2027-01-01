@@ -102,3 +102,16 @@ These commands use the virtual environment directly, even when PowerShell blocks
 ```
 
 For the component diagram, database schema and request flows, see [Project architecture](sytem.md).
+
+## New API version
+
+See [LOCAL_SETUP.md](LOCAL_SETUP.md) for full setup, run and troubleshooting steps.
+
+The `shop/` folder holds the same assistant split into API, agent, interfaces and adapters. The Streamlit app above still uses the original files.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m uvicorn shop.api.main:app --reload
+```
+
+Open [http://localhost:8000/docs](http://localhost:8000/docs) and try `POST /chat`. The API has no sign-in, so keep it on your own machine.
